@@ -9,7 +9,7 @@ import './App.css'
 function App() {
 
   const [url, setUrl] = useState('')
-  const [qrcode, setQrCode] = useState('')
+  const [qrCode, setQrCode] = useState('')
 
   const generateQr = async () => {
     if (!url.trim()) return
@@ -20,6 +20,15 @@ function App() {
     } catch (error) {
       console.error(error)
     }
+  }
+
+  const downloadQR = () => {
+    if (!qrCode) return
+
+    const link = document.createElement('a')
+    link.href = qrCode
+    link.download = '1.png'
+    link.click()
   }
   
   return (
@@ -45,8 +54,14 @@ function App() {
         </div>
 
         <div className="qr-preview">
-          {qrcode ? (
-          <img src={qrcode} alt="Generated QR Code" />
+          {qrCode ? (
+            <div className="qr-result">
+              <img src={qrCode} alt="Generated QR Code" />
+
+              <button onClick={downloadQR}>
+                Download
+              </button>
+            </div>
           ) : (
           <p>Your QR code will appear here</p>
           )}
