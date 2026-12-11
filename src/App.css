@@ -80,5 +80,10 @@
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    
+}
+
+.error {
+    color: #dc2626;
+    font-size: 14px;
+    margin: 0;
 }

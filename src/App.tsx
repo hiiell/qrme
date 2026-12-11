@@ -1,24 +1,35 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import QRCode from 'qrcode'
 
+import { useState } from 'react'
+import QRCode from 'qrcode'
 import './App.css'
 
 function App() {
-
+  const [error, setError] = useState('')
   const [url, setUrl] = useState('')
   const [qrCode, setQrCode] = useState('')
 
   const generateQr = async () => {
-    if (!url.trim()) return
+    setError('')
+    setQrCode('')
+
+    if (!url.trim()) {
+      setError('Please enter a URL.')
+      return
+    }
 
     try {
+      const parsedURL = new URL(url)
+
+      if (!['http:', 'https:'].includes(parsedURL.protocol)) {
+        setError('Only HTTP and HTTPS URLs are allowed.')
+        return
+      }
+
       const result = await QRCode.toDataURL(url)
       setQrCode(result)
-    } catch (error) {
-      console.error(error)
+
+    } catch {
+      setError('Please enter a valid URL.')
     }
   }
 
@@ -27,10 +38,10 @@ function App() {
 
     const link = document.createElement('a')
     link.href = qrCode
-    link.download = '1.png'
+    link.download = 'my-qrcode.png'
     link.click()
   }
-  
+
   return (
     <main className="container">
       <header className="header">
@@ -41,13 +52,21 @@ function App() {
       <section className="generator">
         <div className="input-group">
           <label htmlFor="url">Enter your URL</label>
+
           <input
             id="url"
             type="url"
             placeholder="https://example.com"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={(e) => {
+              setUrl(e.target.value)
+              setError('')
+              setQrCode('')
+            }}
           />
+
+          {error && <p className="error">{error}</p>}
+
           <button onClick={generateQr}>
             Generate
           </button>
@@ -57,13 +76,12 @@ function App() {
           {qrCode ? (
             <div className="qr-result">
               <img src={qrCode} alt="Generated QR Code" />
-
               <button onClick={downloadQR}>
                 Download
               </button>
             </div>
           ) : (
-          <p>Your QR code will appear here</p>
+            <p>Your QR code will appear here</p>
           )}
         </div>
       </section>
