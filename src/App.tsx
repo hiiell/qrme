@@ -2,12 +2,25 @@ import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
+import QRCode from 'qrcode'
 
 import './App.css'
 
 function App() {
 
   const [url, setUrl] = useState('')
+  const [qrcode, setQrCode] = useState('')
+
+  const generateQr = async () => {
+    if (!url.trim()) return
+
+    try {
+      const result = await QRCode.toDataURL(url)
+      setQrCode(result)
+    } catch (error) {
+      console.error(error)
+    }
+  }
   
   return (
     <main className="container">
@@ -26,11 +39,17 @@ function App() {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
           />
-          <button>Generate QR</button>
+          <button onClick={generateQr}>
+            Generate
+          </button>
         </div>
 
         <div className="qr-preview">
+          {qrcode ? (
+          <img src={qrcode} alt="Generated QR Code" />
+          ) : (
           <p>Your QR code will appear here</p>
+          )}
         </div>
       </section>
     </main>
